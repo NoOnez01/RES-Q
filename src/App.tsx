@@ -19,35 +19,35 @@ import { AppUpdateBanner } from '@/components/AppUpdateBanner'
 import { LoadingState } from '@/components/States'
 
 import Home from '@/pages/Home'
-import HowItWorks from '@/pages/HowItWorks'
-import Privacy from '@/pages/Privacy'
-import RoleSelection from '@/pages/RoleSelection'
-import Login from '@/pages/Login'
-import Register from '@/pages/Register'
-import RegisterPublic from '@/pages/RegisterPublic'
-import RegisterRescue from '@/pages/RegisterRescue'
-import RegisterDispatch from '@/pages/RegisterDispatch'
-import RegisterHospital from '@/pages/RegisterHospital'
+const HowItWorks = lazy(() => import('@/pages/HowItWorks'))
+const Privacy = lazy(() => import('@/pages/Privacy'))
+const RoleSelection = lazy(() => import('@/pages/RoleSelection'))
+const Login = lazy(() => import('@/pages/Login'))
+const Register = lazy(() => import('@/pages/Register'))
+const RegisterPublic = lazy(() => import('@/pages/RegisterPublic'))
+const RegisterRescue = lazy(() => import('@/pages/RegisterRescue'))
+const RegisterDispatch = lazy(() => import('@/pages/RegisterDispatch'))
+const RegisterHospital = lazy(() => import('@/pages/RegisterHospital'))
 
-import AuthCallback from '@/pages/auth/AuthCallback'
-import LineCallback from '@/pages/auth/LineCallback'
+const AuthCallback = lazy(() => import('@/pages/auth/AuthCallback'))
+const LineCallback = lazy(() => import('@/pages/auth/LineCallback'))
 
-import EmergencyPhoto from '@/pages/public/EmergencyPhoto'
-import Call1669 from '@/pages/public/Call1669'
-import ContactInfo from '@/pages/public/ContactInfo'
-import Contact1669 from '@/pages/Contact1669'
-import CaseTracking from '@/pages/public/CaseTracking'
+const EmergencyPhoto = lazy(() => import('@/pages/public/EmergencyPhoto'))
+const Call1669 = lazy(() => import('@/pages/public/Call1669'))
+const ContactInfo = lazy(() => import('@/pages/public/ContactInfo'))
+const Contact1669 = lazy(() => import('@/pages/Contact1669'))
+const CaseTracking = lazy(() => import('@/pages/public/CaseTracking'))
 
-import DispatchDashboard from '@/pages/dispatch/Dashboard'
-import DispatchNewCase from '@/pages/dispatch/NewCase'
-import DispatchPendingApprovals from '@/pages/dispatch/PendingApprovals'
-import ManageOrgs from '@/pages/dispatch/ManageOrgs'
-import ManageCoins from '@/pages/dispatch/ManageCoins'
-import Coins from '@/pages/Coins'
-import DispatchIncomingCall from '@/pages/dispatch/IncomingCall'
-import DispatchCallScreen from '@/pages/dispatch/CallScreen'
-import DispatchCaseDetail from '@/pages/dispatch/CaseDetail'
-import DispatchEmergencyAssessment from '@/pages/dispatch/EmergencyAssessment'
+const DispatchDashboard = lazy(() => import('@/pages/dispatch/Dashboard'))
+const DispatchNewCase = lazy(() => import('@/pages/dispatch/NewCase'))
+const DispatchPendingApprovals = lazy(() => import('@/pages/dispatch/PendingApprovals'))
+const ManageOrgs = lazy(() => import('@/pages/dispatch/ManageOrgs'))
+const ManageCoins = lazy(() => import('@/pages/dispatch/ManageCoins'))
+const Coins = lazy(() => import('@/pages/Coins'))
+const DispatchIncomingCall = lazy(() => import('@/pages/dispatch/IncomingCall'))
+const DispatchCallScreen = lazy(() => import('@/pages/dispatch/CallScreen'))
+const DispatchCaseDetail = lazy(() => import('@/pages/dispatch/CaseDetail'))
+const DispatchEmergencyAssessment = lazy(() => import('@/pages/dispatch/EmergencyAssessment'))
 
 // Chart-heavy pages pull in recharts (~400kB) -- lazy-loaded so that cost
 // is only paid when one of these is actually visited, not on every route.
@@ -55,35 +55,64 @@ const DispatchFeedbackStats = lazy(() => import('@/pages/dispatch/FeedbackStats'
 const DispatchUnitSearch = lazy(() => import('@/pages/dispatch/UnitSearch'))
 const PersonalStats = lazy(() => import('@/pages/PersonalStats'))
 
-import RescueDashboard from '@/pages/rescue/Dashboard'
-import RescueNewCase from '@/pages/rescue/NewCase'
-import RescueCaseDetail from '@/pages/rescue/CaseDetail'
-import RescuePatientRecord from '@/pages/rescue/PatientRecord'
-import RescueCallReporter from '@/pages/rescue/CallReporter'
-import RescueJoinCall from '@/pages/rescue/JoinCall'
+const RescueDashboard = lazy(() => import('@/pages/rescue/Dashboard'))
+const RescueNewCase = lazy(() => import('@/pages/rescue/NewCase'))
+const RescueCaseDetail = lazy(() => import('@/pages/rescue/CaseDetail'))
+const RescuePatientRecord = lazy(() => import('@/pages/rescue/PatientRecord'))
+const RescueCallReporter = lazy(() => import('@/pages/rescue/CallReporter'))
+const RescueJoinCall = lazy(() => import('@/pages/rescue/JoinCall'))
 
-import HospitalDashboard from '@/pages/hospital/Dashboard'
-import HospitalCaseDetail from '@/pages/hospital/CaseDetail'
-import HospitalSelectionPage from '@/pages/HospitalSelectionPage'
+const HospitalDashboard = lazy(() => import('@/pages/hospital/Dashboard'))
+const HospitalCaseDetail = lazy(() => import('@/pages/hospital/CaseDetail'))
+const HospitalSelectionPage = lazy(() => import('@/pages/HospitalSelectionPage'))
 
-import NavigationPage from '@/pages/Navigation'
-import Notifications from '@/pages/Notifications'
-import Profile from '@/pages/Profile'
-import Settings from '@/pages/Settings'
-import CaseHistory from '@/pages/CaseHistory'
-import CurrentCases from '@/pages/CurrentCases'
-import AllScreens from '@/pages/AllScreens'
-import NotFound from '@/pages/NotFound'
+const NavigationPage = lazy(() => import('@/pages/Navigation'))
+const Notifications = lazy(() => import('@/pages/Notifications'))
+const Profile = lazy(() => import('@/pages/Profile'))
+const Settings = lazy(() => import('@/pages/Settings'))
+const CaseHistory = lazy(() => import('@/pages/CaseHistory'))
+const CurrentCases = lazy(() => import('@/pages/CurrentCases'))
+const AllScreens = lazy(() => import('@/pages/AllScreens'))
+const NotFound = lazy(() => import('@/pages/NotFound'))
 
 const PRESSABLE =
   'button, a[href], summary, select, input[type="checkbox"], input[type="radio"], [role="button"], [role="tab"], [role="option"], [role="switch"], [role="menuitem"], [role="radio"], [role="checkbox"]'
+
+// Pages fetched in the background once the first screen is up, so the next
+// tap doesn't wait on the network: a citizen's report flow (the one path
+// that must never stall), and a signed-in role's own dashboard and case page.
+const PREFETCH_ALWAYS = [() => import('@/pages/public/EmergencyPhoto'), () => import('@/pages/public/Call1669')]
+const PREFETCH_BY_ROLE: Partial<Record<string, (() => Promise<unknown>)[]>> = {
+  dispatch: [() => import('@/pages/dispatch/Dashboard'), () => import('@/pages/dispatch/CaseDetail'), () => import('@/pages/dispatch/IncomingCall')],
+  rescue: [() => import('@/pages/rescue/Dashboard'), () => import('@/pages/rescue/CaseDetail'), () => import('@/pages/Navigation')],
+  hospital: [() => import('@/pages/hospital/Dashboard'), () => import('@/pages/hospital/CaseDetail')],
+}
+
+function whenIdle(fn: () => void): () => void {
+  const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void }
+  if (w.requestIdleCallback) {
+    const id = w.requestIdleCallback(fn, { timeout: 3000 })
+    return () => w.cancelIdleCallback?.(id)
+  }
+  const id = window.setTimeout(fn, 1500)
+  return () => window.clearTimeout(id)
+}
 
 export default function App() {
   const seedDemoData = useStore((s) => s.seedDemoData)
   const setUser = useStore((s) => s.setUser)
   const setAuthResolved = useStore((s) => s.setAuthResolved)
   const refreshOrgs = useStore((s) => s.refreshOrgs)
+  const prefetchRole = useStore((s) => (s.currentUser && !s.currentUser.isAnonymous ? s.currentUser.role : null))
   useTabVisibility()
+
+  useEffect(
+    () =>
+      whenIdle(() => {
+        for (const load of [...PREFETCH_ALWAYS, ...(prefetchRole ? PREFETCH_BY_ROLE[prefetchRole] ?? [] : [])]) void load().catch(() => {})
+      }),
+    [prefetchRole],
+  )
 
   useEffect(() => {
     seedDemoData()
@@ -174,6 +203,8 @@ export default function App() {
       <AppUpdateBanner />
       <FirstVisitSetup />
       <RouteErrorBoundary>
+      {/* Every page but Home is its own chunk, fetched when first visited. */}
+      <Suspense fallback={<LoadingState />}>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/how-it-works" element={<HowItWorks />} />
@@ -255,6 +286,7 @@ export default function App() {
 
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </Suspense>
       </RouteErrorBoundary>
     </>
   )

@@ -21,10 +21,21 @@
     <meta name="description" content="ResQ — ระบบประสานงานช่วยเหลือทางการแพทย์ฉุกเฉิน" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Loaded without blocking first paint: text shows in the system face
+         at once and swaps to Noto Sans Thai when it arrives (display=swap).
+         Only the weights the UI uses (400-700). -->
     <link
+      rel="preload"
+      as="style"
       href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap"
-      rel="stylesheet"
+      onload="this.onload=null;this.rel='stylesheet'"
     />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Noto+Sans:wght@400;500;600;700;800&display=swap"
+      />
+    </noscript>
     <title>ResQ — ระบบจัดการอุบัติเหตุฉุกเฉินแบบครบวงจร</title>
     <script type="text/javascript">
       // Decodes the path 404.html re-encoded, restoring the real URL before
